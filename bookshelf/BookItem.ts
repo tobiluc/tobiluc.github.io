@@ -1,14 +1,18 @@
-import { supabaseClient } from "../auth/supabaseAuth";
+import { isLoggedIn, supabaseClient } from "../auth/supabaseAuth";
 
 export type TableName = 'AgentBullet' | 'DetectiveRonny' | 'ShortStories' | 'Poems';
+export const BUCKET_NAME = 'Stories';
 
 export interface IBookItem {
     title: string;
     filename: string;
     description: string | null;
     show: boolean;
+    tableName: TableName;
 
     getInfoHTML(): string;
+
+    openInNewTab(): Promise<boolean>;
 }
 
 // Raw shape coming back from Supabase before it's wrapped in a class
@@ -22,6 +26,7 @@ interface BookRow {
 
 abstract class BaseBookItem implements IBookItem {
     constructor(
+        public tableName: TableName,
         public title: string,
         public filename: string,
         public description: string | null,
@@ -33,6 +38,30 @@ abstract class BaseBookItem implements IBookItem {
     protected descriptionHTML(): string {
         return `<p>${this.description ? this.description : ''}</p>`;
     }
+
+    public async openInNewTab(): Promise<boolean> {
+        if (!isLoggedIn()) {return false;}
+        // Safari requires opening the window directly in the sync execution frame
+        const newTab = window.open('', '_blank');
+        try {
+            const { data, error: urlError } = await supabaseClient.storage
+                .from(BUCKET_NAME)
+                .createSignedUrl(`${this.tableName}/${this.filename}`, 10);
+    
+            if (urlError) {throw urlError;}
+    
+            if (data?.signedUrl && newTab) {
+                newTab.location.href = data.signedUrl;
+            } else if (newTab) {
+                newTab.close();
+            }
+        } catch (err) {
+            if (newTab) {newTab.close();}
+            console.log(err);
+            return false;
+        }
+        return true;
+    }
 }
 
 export class AgentBulletItem extends BaseBookItem {
@@ -41,16 +70,17 @@ export class AgentBulletItem extends BaseBookItem {
     }
 }
 
-/** Shared base for every item that also carries a date (short stories, poems, Detective Ronny). */
+/** Shared base for every item that also carries a date */
 export abstract class DatedBookItem extends BaseBookItem {
     constructor(
+        tableName: TableName,
         title: string,
         filename: string,
         description: string | null,
         show: boolean,
         public date: Date | null
     ) {
-        super(title, filename, description, show);
+        super(tableName, title, filename, description, show);
     }
 
     getInfoHTML(): string {
@@ -99,23 +129,23 @@ export async function queryItems(
     switch (tableName) {
         case 'AgentBullet':
             items = rows.map(
-                (r) => new AgentBulletItem(r.title, r.filename, r.description, r.show)
+                (r) => new AgentBulletItem(tableName, r.title, r.filename, r.description, r.show)
             );
             break;
         case 'DetectiveRonny':
             items = rows.map(
                 (r) =>
-                    new DetectiveRonnyItem(r.title, r.filename, r.description, r.show, toDate(r.date))
+                    new DetectiveRonnyItem(tableName, r.title, r.filename, r.description, r.show, toDate(r.date))
             );
             break;
         case 'ShortStories':
             items = rows.map(
-                (r) => new ShortStoryItem(r.title, r.filename, r.description, r.show, toDate(r.date))
+                (r) => new ShortStoryItem(tableName, r.title, r.filename, r.description, r.show, toDate(r.date))
             );
             break;
         case 'Poems':
             items = rows.map(
-                (r) => new PoemItem(r.title, r.filename, r.description, r.show, toDate(r.date))
+                (r) => new PoemItem(tableName, r.title, r.filename, r.description, r.show, toDate(r.date))
             );
             break;
     }

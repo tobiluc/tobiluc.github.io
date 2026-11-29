@@ -1,7 +1,6 @@
-import { isLoggedIn, supabaseClient } from "../auth/supabaseAuth";
+import { isLoggedIn } from "../auth/supabaseAuth";
 import { queryItems, IBookItem, TableName } from "./BookItem";
 
-const BUCKET_NAME = 'Stories';
 const SELECTED_CLASS = 'selected'; // class name used for selected book
 
 //-------------------
@@ -139,34 +138,18 @@ async function openBook(item: IBookItem, book: HTMLElement, info: HTMLElement): 
         return;
     }
 
-    // Safari requires opening the window directly in the sync execution frame
-    const newTab = window.open('', '_blank');
-
     book.style.opacity = '0.5';
     const originalInfo = info.innerHTML;
     info.innerHTML = `<em>Öffne Dokument...</em>`;
 
-    try {
-        const { data, error: urlError } = await supabaseClient.storage
-            .from(BUCKET_NAME)
-            .createSignedUrl(`${selectedTable}/${item.filename}`, 10);
-
-        if (urlError) throw urlError;
-
-        if (data?.signedUrl && newTab) {
-            newTab.location.href = data.signedUrl;
-        } else if (newTab) {
-            newTab.close();
-        }
-    } catch (err) {
-        if (newTab) newTab.close();
-        info.innerHTML = `<span style="color: red">${err}</span>`;
-        return;
-    } finally {
+    const result = await item.openInNewTab();
+    if (result) {
+        // successfully opened book in new tab
         book.style.opacity = '1';
+        info.innerHTML = originalInfo;
+    } else {
+        info.innerHTML = `<span style="color: red">An Error occured!</span>`;
     }
-
-    info.innerHTML = originalInfo;
 }
 
 async function renderBookshelf(): Promise<void> {

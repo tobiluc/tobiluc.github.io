@@ -20,6 +20,7 @@ body {
   position: relative;
   width: min(100vw, calc(100vh * (6 / 4)));
   height: min(100vh, calc(100vw * (4 / 6)));
+  background: rgb(1, 0, 32);
 }
 
 /* Portrait orientation dimensions (4:6 ratio) */
@@ -30,15 +31,9 @@ body {
   }
 }
 
-/* Background Image */
+/* Background image disbaled */
 #grid-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -1;
+  display: none;
 }
 
 /* Grid overlay */
@@ -55,7 +50,7 @@ body {
   gap: 4px;
 }
 
-/* Change grd rows/cols in portrait mode */
+/* Portrait mode */
 @media (max-aspect-ratio: 1/1) {
   .grid-container {
     grid-template-columns: repeat(4, 1fr);
@@ -63,31 +58,119 @@ body {
   }
 }
 
-/* Tiles start opaque to hide the image slice underneath */
+/* Individual grid cells */
 .grid-cell {
-  background-color: var(--bg-color);
-  border: 1px solid var(--icon-color);;
-  color: var(--text-color);
+  position: relative;
+  overflow: hidden;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: sans-serif;
-  font-weight: bold;
+
   cursor: pointer;
-  
-  /* Smooth transition when clicked */
-  transition: opacity 1.5s ease, transform 1.0s ease;
-  transform-style: preserve-3d;
+  perspective: 1000px;
 }
 
-.grid-cell:hover {
+/* Image layer behind the door */
+.grid-cell-image-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  overflow: hidden;
+  background-color: var(--bg-color);
+}
+
+/* Individual day image */
+.grid-cell-image {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: fill; /* Stretch to fit the entire tile */
+
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Door layer */
+.grid-cell-door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: crimson;
+  border: 3px solid rgb(255, 213, 0);
+
+  font-family: sans-serif;
+  font-weight: bold;
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+
+  transition:
+    transform 1s ease,
+    background-color 0.3s ease,
+    opacity 0.8s ease;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Hover effect */
+.grid-cell:hover .grid-cell-door {
   background-color: var(--hover-color);
 }
 
-/* Revealed cell state */
-.grid-cell.revealed {
+/* Day number */
+.grid-cell-label {
+  position: relative;
+  z-index: 1;
+
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: bold;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+
+  color: #f5d77a;
+
+  text-shadow:
+    1px 1px 0 #8b5e20,
+    2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Open door animation */
+.grid-cell.revealed .grid-cell-door {
+  transform: perspective(1000px) rotateY(-110deg);
   opacity: 0;
   pointer-events: none;
-  transform-origin: left center;
-  transform: perspective(1000px) rotateY(-90deg);
+}
+
+/* Prevent further interaction once revealed */
+.grid-cell.revealed {
+  cursor: default;
+}
+
+/* Image loading error */
+.grid-cell.image-error .grid-cell-image-layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #333;
+  color: white;
+}
+
+.grid-cell.image-error .grid-cell-image-layer::after {
+  content: "Image unavailable";
+  font-family: sans-serif;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 4px;
 }
