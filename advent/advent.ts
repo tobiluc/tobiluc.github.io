@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const options: { [year: number]: GridOptions; } = {
         2026: {
            year: year,
-            month: 'November',
+            month: 'December',
             numDays: 24,
             containerSelector: '.grid-container',
             permutation: [
