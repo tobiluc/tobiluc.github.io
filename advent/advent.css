@@ -12,7 +12,6 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #121212;
 }
 
 /* Default Landscape dimensions (6:4 ratio) */
@@ -20,7 +19,7 @@ body {
   position: relative;
   width: min(100vw, calc(100vh * (6 / 4)));
   height: min(100vh, calc(100vw * (4 / 6)));
-  background: rgb(1, 0, 32);
+  background: rgb(44, 43, 70); /*Border*/
 }
 
 /* Portrait orientation dimensions (4:6 ratio) */
@@ -29,11 +28,6 @@ body {
     width: min(100vw, calc(100vh * (4 / 6)));
     height: min(100vh, calc(100vw * (6 / 4)));
   }
-}
-
-/* Background image disbaled */
-#grid-bg {
-  display: none;
 }
 
 /* Grid overlay */
@@ -78,7 +72,7 @@ body {
   z-index: 1;
 
   overflow: hidden;
-  background-color: rgb(0, 0, 60);
+  background-color: rgb(134, 184, 255); /* Background of Image*/
 }
 
 /* Individual day image */
@@ -106,8 +100,8 @@ body {
   align-items: center;
   justify-content: center;
 
-  background-color: crimson;
-  border: 3px solid rgb(255, 213, 0);
+  background-color: rgb(160, 14, 43);
+  border: 5px solid rgb(219, 185, 19);
 
   font-family: sans-serif;
   font-weight: bold;
@@ -126,7 +120,7 @@ body {
 
 /* Hover effect */
 .grid-cell:hover .grid-cell-door {
-  background-color: var(--hover-color);
+  background-color: rgb(7, 85, 7);
 }
 
 /* Day number */
@@ -139,7 +133,7 @@ body {
   font-size: clamp(2rem, 5vw, 4rem);
   line-height: 1;
 
-  color: #f5d77a;
+  color: rgb(219, 185, 19);
 
   text-shadow:
     1px 1px 0 #8b5e20,
