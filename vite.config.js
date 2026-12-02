@@ -19,6 +19,7 @@ export default defineConfig({
         bookshelf: resolve(__dirname, 'bookshelf/index.html'),
         auth: resolve(__dirname, 'auth/index.html'),
         advent: resolve(__dirname, 'advent/index.html'),
+          advent2026: resolve(__dirname, 'advent/2026/index.html'),
       },
     },
   },
