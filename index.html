@@ -35,10 +35,27 @@
         <!-- Navigation Bar -->
         <load src="src/partials/navbar.html" />
 
-        <!-- My Picture and Intro Text -->
+        <!-- Picture and Intro Text -->
         <main class="center-content">
              <h1>Tobias Kohler</h1>
-            <img src="/images/sprinkles.jpg" alt="Tobi" class="profile-img">
+            <div id="seasonal-image"></div>
+            <script>
+                const month = new Date().getMonth();
+                const container = document.getElementById("seasonal-image");
+                if (month === 11) {
+                    container.innerHTML = `
+                        <a href="/advent/">
+                            <img src="/images/lookatstar.jpg" alt="Tobi" class="profile-img">
+                        </a>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <img src="/images/sprinkles.jpg" alt="Tobi" class="profile-img">
+                    `;
+                }
+            </script>
+
+
             <p class="intro-text">
                 Hello World. My name is Tobi and I'm a PhD student in the <a href="https://cgg.unibe.ch">Computer Graphics Group</a> at the University of Bern.
             </p>
