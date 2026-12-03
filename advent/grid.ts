@@ -12,7 +12,8 @@ export class RevealGrid {
     private options: GridOptions;
     private container: HTMLElement | null;
 
-    constructor(options: GridOptions) {
+    constructor(options: GridOptions)
+    {
         this.options = options;
         this.container = document.querySelector(options.containerSelector);
 

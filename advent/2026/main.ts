@@ -1,5 +1,5 @@
 
-import {GridOptions, RevealGrid} from "../grid.ts"
+import {GridOptions, RevealGrid} from "../grid.ts";
 
 document.addEventListener('DOMContentLoaded', () => {
     const year = 2026;
