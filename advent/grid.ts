@@ -1,4 +1,20 @@
-import adventData from '/src/advent.json';
+export interface AdventData {
+    [day: string]: string;
+}
+
+// Path must be relative here!
+const adventFiles = import.meta.glob('../src/advent/*.json', {
+    import: 'default'
+});
+
+export async function loadImageData(year: number): Promise<AdventData> {
+    const key = `../src/advent/${year}.json`;
+    const loader = adventFiles[key];
+    if (!loader) {
+        throw new Error(`No image data found for year ${year}`);
+    }
+    return await loader() as AdventData;
+}
 
 export interface GridOptions {
     year: number;
@@ -11,8 +27,9 @@ export interface GridOptions {
 export class RevealGrid {
     private options: GridOptions;
     private container: HTMLElement | null;
+    private adventData:AdventData;
 
-    constructor(options: GridOptions)
+    private constructor(options: GridOptions, adventData:AdventData)
     {
         this.options = options;
         this.container = document.querySelector(options.containerSelector);
@@ -20,6 +37,13 @@ export class RevealGrid {
         if (!this.container) {
             throw new Error(`Element ${options.containerSelector} not found.`);
         }
+
+        this.adventData = adventData;
+    }
+
+    static async create(options: GridOptions): Promise<RevealGrid> {
+        const adventData = await loadImageData(options.year);
+        return new RevealGrid(options, adventData);
     }
 
     public init(): void {
@@ -87,8 +111,7 @@ export class RevealGrid {
         if (!imageLayer) return;
 
         const img = document.createElement('img');
-        const yearImages = adventData[this.options.year.toString()];
-        const imageData = yearImages?.[day.toString()];
+        const imageData = this.adventData?.[day.toString()];
 
         if (!imageData) {
             console.error(`Image not found for day ${day}, year ${this.options.year}`);
